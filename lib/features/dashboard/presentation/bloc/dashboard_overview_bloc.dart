@@ -170,7 +170,7 @@ class DashboardOverviewBloc
       emit(
         DashboardOverviewState(
           status: DashboardOverviewStatus.success,
-          recentLists: sortedLists.take(3).toList(),
+          recentLists: sortedLists,
           activeListCount: activeLists.length,
           totalItemCount: totalItems,
           purchasedItemCount: purchasedItems,

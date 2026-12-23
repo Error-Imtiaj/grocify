@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,32 +18,40 @@ class DashboardScreen extends StatelessWidget {
       appBar: const GrocifyAppBar(),
       body: RefreshIndicator(
         onRefresh: () async {
-          context
-              .read<DashboardOverviewBloc>()
-              .add(const RefreshDashboardOverview());
+          context.read<DashboardOverviewBloc>().add(
+            const RefreshDashboardOverview(),
+          );
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            14.w,
-            12.h,
-            14.w,
-            24.h,
-          ),
+          padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 24.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const DashboardHeader(),
-
               SizedBox(height: 20.h),
-
               DashboardOverviewSection(
                 onViewHistory: () {
                   context.goNamed('history');
                 },
                 onOpenList: (listId) {
-                  // Connect this callback to your list-details route
-                  // when that route is available.
+                  final dashboardState = context
+                      .read<DashboardOverviewBloc>()
+                      .state;
+
+                  final matching = dashboardState.recentLists.where(
+                    (overview) => overview.list.id == listId,
+                  );
+
+                  if (matching.isEmpty) return;
+
+                  final list = matching.first.list;
+
+                  context.pushNamed(
+                    'shopping-list-detail',
+                    pathParameters: {'listId': list.id},
+                    extra: list,
+                  );
                 },
               ),
             ],

@@ -25,27 +25,18 @@ class GrocifyApp extends StatelessWidget {
 
     return MultiBlocProvider(
       providers: [
-        // Global app settings BLoC.
         BlocProvider<AppSettingsBloc>.value(
           value: getIt<AppSettingsBloc>(),
         ),
-
-        // Shopping list BLoC.
         BlocProvider<ShoppingListBloc>(
           create: (_) => getIt<ShoppingListBloc>(),
         ),
-
-        // Shopping item BLoC.
         BlocProvider<ShoppingItemBloc>(
           create: (_) => getIt<ShoppingItemBloc>(),
         ),
-
-        // New shopping list BLoC.
         BlocProvider<NewListBloc>(
           create: (_) => getIt<NewListBloc>(),
         ),
-
-        // Dashboard overview BLoC.
         BlocProvider<DashboardOverviewBloc>(
           create: (_) => getIt<DashboardOverviewBloc>()
             ..add(const LoadDashboardOverview()),
@@ -57,6 +48,12 @@ class GrocifyApp extends StatelessWidget {
         splitScreenMode: true,
         builder: (context, child) {
           return BlocBuilder<AppSettingsBloc, AppSettingsState>(
+            buildWhen: (previous, current) {
+              // Rebuild MaterialApp only when the theme changes.
+              // Currency and exchange-rate changes should not recreate
+              // the router or the StatefulShellRoute.
+              return previous.themeMode != current.themeMode;
+            },
             builder: (context, settingsState) {
               return MaterialApp.router(
                 debugShowCheckedModeBanner: false,
