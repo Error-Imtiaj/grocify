@@ -32,7 +32,7 @@ class GrocifyAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: borderColor, width: 1.5.w),
+                bottom: BorderSide(color: borderColor, width: 1.w),
               ),
             ),
             child: SafeArea(

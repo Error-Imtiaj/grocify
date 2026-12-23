@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -23,21 +22,19 @@ class ShoppingListSummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-  color: colors.surface,
-  border: Border.all(
-    color: colors.outline,
-    width: 1.5.w,
-  ),
-  borderRadius: BorderRadius.circular(18.r),
-  boxShadow: [
-    BoxShadow(
-      color: colors.outline,
-      offset: Offset(4.w, 4.h),
-      blurRadius: 0,
-      spreadRadius: 0,
-    ),
-  ],
-), child: Column(
+        color: colors.surface,
+        border: Border.all(color: colors.outline, width: 1.w),
+        borderRadius: BorderRadius.circular(18.r),
+        boxShadow: [
+          BoxShadow(
+            color: colors.outline,
+            offset: Offset(4.w, 4.h),
+            blurRadius: 0,
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -60,11 +57,7 @@ class ShoppingListSummaryCard extends StatelessWidget {
                   value: productCount.toString(),
                 ),
               ),
-              Container(
-                width: 1,
-                height: 39.h,
-                color: colors.outlineVariant,
-              ),
+              Container(width: 1, height: 39.h, color: colors.outlineVariant),
               Expanded(
                 child: _SummaryItem(
                   icon: Icons.payments_outlined,
@@ -83,9 +76,7 @@ class ShoppingListSummaryCard extends StatelessWidget {
               value: productCount == 0 ? 0 : 1,
               minHeight: 6.h,
               backgroundColor: colors.surfaceContainerHighest,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                colors.primary,
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
 
@@ -126,11 +117,7 @@ class _SummaryItem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 21.sp,
-            color: colors.onSurfaceVariant,
-          ),
+          Icon(icon, size: 21.sp, color: colors.onSurfaceVariant),
           SizedBox(width: 8.w),
           Expanded(
             child: Column(

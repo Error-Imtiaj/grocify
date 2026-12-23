@@ -96,7 +96,7 @@ class _FreshPlanBanner extends StatelessWidget {
 
         border: Border.all(
           color: borderColor,
-          width: 1.5.w,
+          width: 1.w,
         ),
 
         // Hard Neo-Brutalist shadow.

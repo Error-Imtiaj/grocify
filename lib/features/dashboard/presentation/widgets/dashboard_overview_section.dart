@@ -169,7 +169,7 @@ class _StatCard extends StatelessWidget {
       padding: EdgeInsets.all(11.r),
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border.all(color: colors.outline, width: 1.5.w),
+        border: Border.all(color: colors.outline, width: 1.w),
         borderRadius: BorderRadius.circular(17.r),
         boxShadow: [
           BoxShadow(
@@ -214,7 +214,7 @@ class _StatCard extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: colors.onSurface,
               fontSize: valueFontSize,
               fontWeight: FontWeight.w800,
@@ -351,7 +351,7 @@ class _RecentListCard extends StatelessWidget {
           padding: EdgeInsets.all(11.r),
           decoration: BoxDecoration(
             color: colors.surface,
-            border: Border.all(color: colors.outline, width: 1.5.w),
+            border: Border.all(color: colors.outline, width: 1.w),
             borderRadius: BorderRadius.circular(17.r),
             boxShadow: [
               BoxShadow(

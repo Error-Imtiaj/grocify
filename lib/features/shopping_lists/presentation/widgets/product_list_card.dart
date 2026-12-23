@@ -49,7 +49,7 @@ class ProductListCard extends StatelessWidget {
       padding: EdgeInsets.all(17.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border.all(color: colors.outline, width: 1.5.w),
+        border: Border.all(color: colors.outline, width: 1.w),
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(

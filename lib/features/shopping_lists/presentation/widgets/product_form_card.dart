@@ -95,7 +95,7 @@ class _ProductFormCardState extends State<ProductFormCard> {
         color: colors.surface,
         border: Border.all(
           color: colors.outline,
-          width: 1.5.w,
+          width: 1.w,
         ),
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
