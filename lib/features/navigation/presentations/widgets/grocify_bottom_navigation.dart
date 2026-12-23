@@ -1,34 +1,30 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:grocify/core/theme/app_colors.dart';
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_bloc.dart';
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_event.dart';
 
 class GrocifyBottomNavigation extends StatelessWidget {
-  const GrocifyBottomNavigation({
-    required this.navigationShell,
-    super.key,
-  });
+  const GrocifyBottomNavigation({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   static const _destinations = [
-    _NavigationDestinationData(
-      label: 'Home',
-      icon: Icons.grid_view_rounded,
-    ),
-    _NavigationDestinationData(
-      label: 'New list',
-      icon: Icons.add_rounded,
-    ),
-    _NavigationDestinationData(
-      label: 'History',
-      icon: Icons.history_rounded,
-    ),
+    _NavigationDestinationData(label: 'Home', icon: Icons.grid_view_rounded),
+    _NavigationDestinationData(label: 'New list', icon: Icons.add_rounded),
+    _NavigationDestinationData(label: 'History', icon: Icons.history_rounded),
   ];
 
-  void _onDestinationSelected(int index) {
+  void _onDestinationSelected(BuildContext context, int index) {
+    if (index == 0) {
+      context.read<DashboardOverviewBloc>().add(
+        const RefreshDashboardOverview(),
+      );
+    }
+
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -41,96 +37,78 @@ class GrocifyBottomNavigation extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final borderColor = isDark
-        ? AppColors.darkOutline
-        : AppColors.outline;
+    final borderColor = isDark ? AppColors.darkOutline : AppColors.outline;
 
-    final inactiveIconColor = isDark
-        ? AppColors.darkInk
-        : AppColors.ink;
+    final inactiveIconColor = isDark ? AppColors.darkInk : AppColors.ink;
 
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(
-          top: BorderSide(
-            color: borderColor,
-            width: 1.5.w,
-          ),
+          top: BorderSide(color: borderColor, width: 1.5.w),
         ),
       ),
-      padding: EdgeInsets.only(
-        top: 7.h,
-        bottom: 5.h,
-        left: 12.w,
-        right: 12.w,
-      ),
+      padding: EdgeInsets.only(top: 7.h, bottom: 5.h, left: 12.w, right: 12.w),
       child: SafeArea(
         top: false,
         child: Row(
-          children: List.generate(
-            _destinations.length,
-            (index) {
-              final destination = _destinations[index];
-              final isSelected = selectedIndex == index;
-            
-              return Expanded(
-                child: InkWell(
-                  onTap: () => _onDestinationSelected(index),
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 1.h),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          curve: Curves.easeOut,
-                          width: 46.w,
-                          height: 30.h,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.lime
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: borderColor,
-                              width: 1.5.w,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: borderColor,
-                                      offset: Offset(2.w, 2.h),
-                                      blurRadius: 0,
-                                    ),
-                                  ]
-                                : [],
-                          ),
-                          child: Icon(
-                            destination.icon,
-                            size: 17.sp,
-                            color: isSelected
-                                ? AppColors.onLime
-                                : inactiveIconColor,
-                          ),
+          children: List.generate(_destinations.length, (index) {
+            final destination = _destinations[index];
+            final isSelected = selectedIndex == index;
+
+            return Expanded(
+              child: InkWell(
+                onTap: () => _onDestinationSelected(context, index),
+                borderRadius: BorderRadius.circular(12.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 1.h),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        curve: Curves.easeOut,
+                        width: 46.w,
+                        height: 30.h,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.lime
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: borderColor, width: 1.5.w),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: borderColor,
+                                    offset: Offset(2.w, 2.h),
+                                    blurRadius: 0,
+                                  ),
+                                ]
+                              : [],
                         ),
-                        SizedBox(height: 5.h),
-                        Text(
-                          destination.label,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.onSurface,
-                          ),
+                        child: Icon(
+                          destination.icon,
+                          size: 17.sp,
+                          color: isSelected
+                              ? AppColors.onLime
+                              : inactiveIconColor,
                         ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(height: 5.h),
+                      Text(
+                        destination.label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          }),
         ),
       ),
     );
@@ -138,10 +116,7 @@ class GrocifyBottomNavigation extends StatelessWidget {
 }
 
 class _NavigationDestinationData {
-  const _NavigationDestinationData({
-    required this.label,
-    required this.icon,
-  });
+  const _NavigationDestinationData({required this.label, required this.icon});
 
   final String label;
   final IconData icon;

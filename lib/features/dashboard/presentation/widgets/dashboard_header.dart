@@ -21,55 +21,47 @@ class DashboardHeader extends StatelessWidget {
         ? AppColors.lime
         : AppColors.accentInk;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20.w,
-        16.h,
-        20.w,
-        16.h,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // --------------------------------------------------
-          // DATE
-          // --------------------------------------------------
-
-          Text(
-            today,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: dateColor,
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2.sp,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // --------------------------------------------------
+        // DATE
+        // --------------------------------------------------
+    
+        Text(
+          today,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: dateColor,
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2.sp,
           ),
-
-          SizedBox(height: 5.h),
-
-          // --------------------------------------------------
-          // DASHBOARD TITLE
-          // --------------------------------------------------
-
-          Text(
-            'Shopping dashboard',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 29.sp,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -1.2.sp,
-              color: theme.colorScheme.onSurface,
-            ),
+        ),
+    
+        SizedBox(height: 5.h),
+    
+        // --------------------------------------------------
+        // DASHBOARD TITLE
+        // --------------------------------------------------
+    
+        Text(
+          'Shopping dashboard',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontSize: 29.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -1.2.sp,
+            color: theme.colorScheme.onSurface,
           ),
-
-          SizedBox(height: 13.h),
-
-          // --------------------------------------------------
-          // PROMOTIONAL BANNER
-          // --------------------------------------------------
-
-          const _FreshPlanBanner(),
-        ],
-      ),
+        ),
+    
+        SizedBox(height: 13.h),
+    
+        // --------------------------------------------------
+        // PROMOTIONAL BANNER
+        // --------------------------------------------------
+    
+        const _FreshPlanBanner(),
+      ],
     );
   }
 }

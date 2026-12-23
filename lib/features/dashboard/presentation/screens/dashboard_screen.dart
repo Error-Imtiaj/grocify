@@ -1,6 +1,14 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:grocify/core/widgets/grocify_app_bar.dart';
 import 'package:grocify/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:grocify/features/dashboard/presentation/widgets/dashboard_overview_section.dart';
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_bloc.dart';
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_event.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -9,14 +17,38 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const GrocifyAppBar(),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            DashboardHeader(),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          context
+              .read<DashboardOverviewBloc>()
+              .add(const RefreshDashboardOverview());
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            14.w,
+            12.h,
+            14.w,
+            24.h,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const DashboardHeader(),
 
-            // We will add the remaining dashboard sections here.
-          ],
+              SizedBox(height: 20.h),
+
+              DashboardOverviewSection(
+                onViewHistory: () {
+                  context.goNamed('history');
+                },
+                onOpenList: (listId) {
+                  // Connect this callback to your list-details route
+                  // when that route is available.
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

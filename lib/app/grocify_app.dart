@@ -9,6 +9,9 @@ import 'package:grocify/core/settings/bloc/app_setting_bloc.dart';
 import 'package:grocify/core/settings/bloc/app_setting_state.dart';
 import 'package:grocify/core/theme/app_theme.dart';
 
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_bloc.dart';
+import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_event.dart';
+
 import 'package:grocify/features/shopping_lists/bloc/shopping_item/shopping_item_bloc.dart';
 import 'package:grocify/features/shopping_lists/bloc/shopping_list/shopping_list_bloc.dart';
 import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
@@ -37,8 +40,15 @@ class GrocifyApp extends StatelessWidget {
           create: (_) => getIt<ShoppingItemBloc>(),
         ),
 
+        // New shopping list BLoC.
         BlocProvider<NewListBloc>(
           create: (_) => getIt<NewListBloc>(),
+        ),
+
+        // Dashboard overview BLoC.
+        BlocProvider<DashboardOverviewBloc>(
+          create: (_) => getIt<DashboardOverviewBloc>()
+            ..add(const LoadDashboardOverview()),
         ),
       ],
       child: ScreenUtilInit(
