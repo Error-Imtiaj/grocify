@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -101,41 +100,20 @@ class _EditProductSheetState extends State<EditProductSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          20.w,
-          12.h,
-          20.w,
-          20.h,
-        ),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(22.r),
-          ),
-          border: Border.all(
-            color: colors.outline,
-            width: 2.w,
-          ),
-        ),
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+      ),
+      child: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(
-                child: Container(
-                  width: 38.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: colors.onSurfaceVariant.withAlpha(100),
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 18.h),
-
               Text(
                 'Edit product',
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -143,14 +121,12 @@ class _EditProductSheetState extends State<EditProductSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+
               SizedBox(height: 18.h),
 
               _label('Product name'),
               SizedBox(height: 6.h),
-              _textField(
-                controller: _nameController,
-                hint: 'Product name',
-              ),
+              _textField(controller: _nameController, hint: 'Product name'),
 
               SizedBox(height: 13.h),
 
@@ -164,8 +140,7 @@ class _EditProductSheetState extends State<EditProductSheet> {
                         SizedBox(height: 6.h),
                         _textField(
                           controller: _quantityController,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(
+                          keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                         ),
@@ -202,8 +177,7 @@ class _EditProductSheetState extends State<EditProductSheet> {
                         SizedBox(height: 6.h),
                         _textField(
                           controller: _priceController,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(
+                          keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                         ),
@@ -222,8 +196,7 @@ class _EditProductSheetState extends State<EditProductSheet> {
                           value: widget.category,
                           items: ProductCategories.names,
                           itemBuilder: (value) {
-                            final category =
-                                ProductCategories.getByName(value);
+                            final category = ProductCategories.getByName(value);
 
                             return Row(
                               children: [
@@ -268,10 +241,7 @@ class _EditProductSheetState extends State<EditProductSheet> {
                     backgroundColor: AppColors.lime,
                     foregroundColor: AppColors.onLime,
                     elevation: 0,
-                    side: BorderSide(
-                      color: colors.outline,
-                      width: 1.5.w,
-                    ),
+                    side: BorderSide(color: colors.outline, width: 1.5.w),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -289,9 +259,9 @@ class _EditProductSheetState extends State<EditProductSheet> {
     return Text(
       text,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w700,
-          ),
+        fontSize: 12.sp,
+        fontWeight: FontWeight.w700,
+      ),
     );
   }
 
@@ -307,35 +277,20 @@ class _EditProductSheetState extends State<EditProductSheet> {
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(
-            fontSize: 11.sp,
-            color: colors.onSurfaceVariant,
-          ),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 11.w,
-            vertical: 9.h,
-          ),
+          hintStyle: TextStyle(fontSize: 11.sp, color: colors.onSurfaceVariant),
+          contentPadding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 9.h),
           filled: true,
           fillColor: colors.surface,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.r),
-            borderSide: BorderSide(
-              color: colors.outline,
-              width: 1.w,
-            ),
+            borderSide: BorderSide(color: colors.outline, width: 1.w),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.r),
-            borderSide: BorderSide(
-              color: colors.primary,
-              width: 1.5.w,
-            ),
+            borderSide: BorderSide(color: colors.primary, width: 1.5.w),
           ),
         ),
       ),
@@ -356,36 +311,25 @@ class _EditProductSheetState extends State<EditProductSheet> {
         key: key,
         initialValue: value,
         isExpanded: true,
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          size: 19.sp,
-        ),
+        icon: Icon(Icons.keyboard_arrow_down_rounded, size: 19.sp),
         style: TextStyle(
           fontSize: 11.sp,
           color: colors.onSurface,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 9.w,
-            vertical: 8.h,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 8.h),
           filled: true,
           fillColor: colors.surface,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.r),
-            borderSide: BorderSide(
-              color: colors.outline,
-              width: 1.w,
-            ),
+            borderSide: BorderSide(color: colors.outline, width: 1.w),
           ),
         ),
         items: items.map((item) {
           return DropdownMenuItem<String>(
             value: item,
-            child: itemBuilder != null
-                ? itemBuilder(item)
-                : Text(item),
+            child: itemBuilder != null ? itemBuilder(item) : Text(item),
           );
         }).toList(),
         onChanged: (_) {},

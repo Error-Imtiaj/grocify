@@ -41,7 +41,7 @@ class _NewListScreenState extends State<NewListScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+    //  backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       builder: (_) {
         return EditProductSheet(
