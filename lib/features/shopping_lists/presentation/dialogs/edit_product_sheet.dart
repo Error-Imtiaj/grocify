@@ -1,37 +1,35 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:grocify/core/theme/app_colors.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_event.dart';
 import 'package:grocify/features/shopping_lists/presentation/utils/product_categories.dart';
 import 'package:grocify/features/shopping_lists/presentation/utils/product_units.dart';
 
 class EditProductSheet extends StatefulWidget {
   const EditProductSheet({
     super.key,
+    required this.bloc,
+    required this.index,
     required this.name,
     required this.quantity,
     required this.unit,
     required this.category,
     required this.unitPrice,
     required this.currencyCode,
-    required this.onUpdate,
   });
 
+  final NewListBloc bloc;
+  final int index;
   final String name;
   final double quantity;
   final String unit;
   final String category;
   final double unitPrice;
   final String currencyCode;
-
-  final void Function({
-    required String name,
-    required double quantity,
-    required String unit,
-    required String category,
-    required double unitPrice,
-  }) onUpdate;
 
   @override
   State<EditProductSheet> createState() => _EditProductSheetState();
@@ -42,8 +40,8 @@ class _EditProductSheetState extends State<EditProductSheet> {
   late final TextEditingController _quantityController;
   late final TextEditingController _priceController;
 
-  late String _selectedUnit;
-  late String _selectedCategory;
+  final _unitKey = GlobalKey<FormFieldState<String>>();
+  final _categoryKey = GlobalKey<FormFieldState<String>>();
 
   @override
   void initState() {
@@ -56,9 +54,6 @@ class _EditProductSheetState extends State<EditProductSheet> {
     _priceController = TextEditingController(
       text: widget.unitPrice.toStringAsFixed(2),
     );
-
-    _selectedUnit = widget.unit;
-    _selectedCategory = widget.category;
   }
 
   @override
@@ -87,12 +82,15 @@ class _EditProductSheetState extends State<EditProductSheet> {
       return;
     }
 
-    widget.onUpdate(
-      name: name,
-      quantity: quantity,
-      unit: _selectedUnit,
-      category: _selectedCategory,
-      unitPrice: price,
+    widget.bloc.add(
+      NewListEvent.updateProduct(
+        index: widget.index,
+        name: name,
+        quantity: quantity,
+        unit: _unitKey.currentState?.value ?? widget.unit,
+        category: _categoryKey.currentState?.value ?? widget.category,
+        unitPrice: price,
+      ),
     );
 
     Navigator.of(context).pop();
@@ -136,7 +134,6 @@ class _EditProductSheetState extends State<EditProductSheet> {
                   ),
                 ),
               ),
-
               SizedBox(height: 18.h),
 
               Text(
@@ -146,7 +143,6 @@ class _EditProductSheetState extends State<EditProductSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-
               SizedBox(height: 18.h),
 
               _label('Product name'),
@@ -183,14 +179,10 @@ class _EditProductSheetState extends State<EditProductSheet> {
                       children: [
                         _label('Unit'),
                         SizedBox(height: 6.h),
-                        _dropdown<String>(
-                          value: _selectedUnit,
+                        _dropdown(
+                          key: _unitKey,
+                          value: widget.unit,
                           items: ProductUnits.all,
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() => _selectedUnit = value);
-                            }
-                          },
                         ),
                       ],
                     ),
@@ -225,16 +217,10 @@ class _EditProductSheetState extends State<EditProductSheet> {
                       children: [
                         _label('Category'),
                         SizedBox(height: 6.h),
-                        _dropdown<String>(
-                          value: _selectedCategory,
+                        _dropdown(
+                          key: _categoryKey,
+                          value: widget.category,
                           items: ProductCategories.names,
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() {
-                                _selectedCategory = value;
-                              });
-                            }
-                          },
                           itemBuilder: (value) {
                             final category =
                                 ProductCategories.getByName(value);
@@ -270,10 +256,7 @@ class _EditProductSheetState extends State<EditProductSheet> {
                 height: 46.h,
                 child: ElevatedButton.icon(
                   onPressed: _updateProduct,
-                  icon: Icon(
-                    Icons.check,
-                    size: 18.sp,
-                  ),
+                  icon: Icon(Icons.check, size: 18.sp),
                   label: Text(
                     'Update product',
                     style: TextStyle(
@@ -306,9 +289,9 @@ class _EditProductSheetState extends State<EditProductSheet> {
     return Text(
       text,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        fontSize: 12.sp,
-        fontWeight: FontWeight.w700,
-      ),
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w700,
+          ),
     );
   }
 
@@ -359,17 +342,18 @@ class _EditProductSheetState extends State<EditProductSheet> {
     );
   }
 
-  Widget _dropdown<T>({
-    required T value,
-    required List<T> items,
-    required ValueChanged<T?> onChanged,
-    Widget Function(T value)? itemBuilder,
+  Widget _dropdown({
+    required GlobalKey<FormFieldState<String>> key,
+    required String value,
+    required List<String> items,
+    Widget Function(String value)? itemBuilder,
   }) {
     final colors = Theme.of(context).colorScheme;
 
     return SizedBox(
       height: 42.h,
-      child: DropdownButtonFormField<T>(
+      child: DropdownButtonFormField<String>(
+        key: key,
         initialValue: value,
         isExpanded: true,
         icon: Icon(
@@ -397,14 +381,14 @@ class _EditProductSheetState extends State<EditProductSheet> {
           ),
         ),
         items: items.map((item) {
-          return DropdownMenuItem<T>(
+          return DropdownMenuItem<String>(
             value: item,
             child: itemBuilder != null
                 ? itemBuilder(item)
-                : Text(item.toString()),
+                : Text(item),
           );
         }).toList(),
-        onChanged: onChanged,
+        onChanged: (_) {},
       ),
     );
   }

@@ -23,21 +23,21 @@ class ShoppingListSummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(
-          color: colors.outline,
-          width: 2.w,
-        ),
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: colors.onSurface.withAlpha(35),
-            offset: Offset(3.w, 4.h),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      child: Column(
+  color: colors.surface,
+  border: Border.all(
+    color: colors.outline,
+    width: 1.5.w,
+  ),
+  borderRadius: BorderRadius.circular(18.r),
+  boxShadow: [
+    BoxShadow(
+      color: colors.outline,
+      offset: Offset(4.w, 4.h),
+      blurRadius: 0,
+      spreadRadius: 0,
+    ),
+  ],
+), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(

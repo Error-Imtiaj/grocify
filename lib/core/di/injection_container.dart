@@ -20,6 +20,7 @@ import 'package:grocify/features/shopping_lists/domain/usecases/shopping_lists/g
 import 'package:grocify/features/shopping_lists/domain/usecases/shopping_lists/get_shopping_lists.dart';
 import 'package:grocify/features/shopping_lists/domain/usecases/shopping_lists/search_shopping_lists.dart';
 import 'package:grocify/features/shopping_lists/domain/usecases/shopping_lists/update_shopping_list.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/app_database.dart';
@@ -127,6 +128,13 @@ Future<void> configureDependencies() async {
       deleteShoppingItem: getIt<DeleteShoppingItem>(),
       toggleShoppingItem: getIt<ToggleShoppingItem>(),
       getShoppingTotals: getIt<GetShoppingTotals>(),
+    ),
+  );
+
+  getIt.registerFactory<NewListBloc>(
+    () => NewListBloc(
+      createShoppingList: getIt<CreateShoppingList>(),
+      addShoppingItem: getIt<AddShoppingItem>(),
     ),
   );
 }

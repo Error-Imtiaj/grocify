@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -50,16 +49,14 @@ class ProductListCard extends StatelessWidget {
       padding: EdgeInsets.all(17.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border.all(
-          color: colors.outline,
-          width: 2.w,
-        ),
+        border: Border.all(color: colors.outline, width: 1.5.w),
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
-            color: colors.onSurface.withAlpha(35),
-            offset: Offset(3.w, 4.h),
+            color: colors.outline,
+            offset: Offset(4.w, 4.h),
             blurRadius: 0,
+            spreadRadius: 0,
           ),
         ],
       ),
@@ -107,20 +104,14 @@ class ProductListCard extends StatelessWidget {
 
           SizedBox(height: 9.h),
 
-          Divider(
-            color: colors.outlineVariant,
-            thickness: 1,
-            height: 15.h,
-          ),
+          Divider(color: colors.outlineVariant, thickness: 1, height: 15.h),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Estimated total',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontSize: 12.sp,
-                ),
+                style: theme.textTheme.labelLarge?.copyWith(fontSize: 12.sp),
               ),
               Text(
                 estimatedTotal,
@@ -139,27 +130,17 @@ class ProductListCard extends StatelessWidget {
             height: 38.h,
             child: ElevatedButton.icon(
               onPressed: products.isEmpty ? null : onSave,
-              icon: Icon(
-                Icons.check,
-                size: 15.sp,
-              ),
+              icon: Icon(Icons.check, size: 15.sp),
               label: Text(
                 'Save shopping list',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w700),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.lime,
                 foregroundColor: AppColors.onLime,
-                disabledBackgroundColor:
-                    colors.surfaceContainerHighest,
+                disabledBackgroundColor: colors.surfaceContainerHighest,
                 elevation: 0,
-                side: BorderSide(
-                  color: colors.outline,
-                  width: 1.5.w,
-                ),
+                side: BorderSide(color: colors.outline, width: 1.5.w),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(11.r),
                 ),

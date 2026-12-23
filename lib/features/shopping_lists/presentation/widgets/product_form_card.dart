@@ -1,8 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:grocify/core/theme/app_colors.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_event.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_state.dart';
 import 'package:grocify/features/shopping_lists/presentation/utils/product_categories.dart';
 import 'package:grocify/features/shopping_lists/presentation/utils/product_units.dart';
 
@@ -10,18 +14,11 @@ class ProductFormCard extends StatefulWidget {
   const ProductFormCard({
     super.key,
     required this.currencyCode,
-    required this.onAddProduct,
+    required this.listNameController,
   });
 
   final String currencyCode;
-
-  final void Function({
-    required String name,
-    required double quantity,
-    required String unit,
-    required String category,
-    required double unitPrice,
-  }) onAddProduct;
+  final TextEditingController listNameController;
 
   @override
   State<ProductFormCard> createState() => _ProductFormCardState();
@@ -32,9 +29,6 @@ class _ProductFormCardState extends State<ProductFormCard> {
   final _quantityController = TextEditingController(text: '1');
   final _priceController = TextEditingController();
 
-  String _unit = ProductUnits.defaultUnit;
-  String _category = ProductCategories.defaultCategory;
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -44,12 +38,28 @@ class _ProductFormCardState extends State<ProductFormCard> {
   }
 
   void _addProduct() {
+    final bloc = context.read<NewListBloc>();
+    final state = bloc.state;
+
+    final listName = widget.listNameController.text.trim();
     final name = _nameController.text.trim();
     final quantity = double.tryParse(_quantityController.text.trim());
     final price = double.tryParse(_priceController.text.trim());
 
-    if (name.isEmpty || quantity == null || quantity <= 0 ||
-        price == null || price < 0) {
+    if (listName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a shopping list name first.'),
+        ),
+      );
+      return;
+    }
+
+    if (name.isEmpty ||
+        quantity == null ||
+        quantity <= 0 ||
+        price == null ||
+        price < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Enter a valid name, quantity and unit price.'),
@@ -58,22 +68,19 @@ class _ProductFormCardState extends State<ProductFormCard> {
       return;
     }
 
-    widget.onAddProduct(
-      name: name,
-      quantity: quantity,
-      unit: _unit,
-      category: _category,
-      unitPrice: price,
+    bloc.add(
+      NewListEvent.addProduct(
+        name: name,
+        quantity: quantity,
+        unit: state.selectedUnit,
+        category: state.selectedCategory,
+        unitPrice: price,
+      ),
     );
 
     _nameController.clear();
     _quantityController.text = '1';
     _priceController.clear();
-
-    setState(() {
-      _unit = ProductUnits.defaultUnit;
-      _category = ProductCategories.defaultCategory;
-    });
   }
 
   @override
@@ -88,14 +95,15 @@ class _ProductFormCardState extends State<ProductFormCard> {
         color: colors.surface,
         border: Border.all(
           color: colors.outline,
-          width: 2.w,
+          width: 1.5.w,
         ),
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
-            color: colors.onSurface.withAlpha(35),
-            offset: Offset(3.w, 4.h),
+            color: colors.outline,
+            offset: Offset(4.w, 4.h),
             blurRadius: 0,
+            spreadRadius: 0,
           ),
         ],
       ),
@@ -105,9 +113,15 @@ class _ProductFormCardState extends State<ProductFormCard> {
           _fieldLabel('List name'),
           SizedBox(height: 5.h),
           _textField(
-            controller: _listNameController,
+            controller: widget.listNameController,
             hint: 'e.g. Weekly groceries',
+            onChanged: (value) {
+              context.read<NewListBloc>().add(
+                    NewListEvent.updateListName(name: value),
+                  );
+            },
           ),
+
           SizedBox(height: 20.h),
 
           Text(
@@ -125,17 +139,14 @@ class _ProductFormCardState extends State<ProductFormCard> {
             controller: _nameController,
             hint: 'e.g. Avocados',
           ),
+
           SizedBox(height: 10.h),
 
           Row(
             children: [
-              Expanded(
-                child: _fieldLabel('Quantity'),
-              ),
+              Expanded(child: _fieldLabel('Quantity')),
               SizedBox(width: 10.w),
-              Expanded(
-                child: _fieldLabel('Unit'),
-              ),
+              Expanded(child: _fieldLabel('Unit')),
             ],
           ),
           SizedBox(height: 5.h),
@@ -145,33 +156,44 @@ class _ProductFormCardState extends State<ProductFormCard> {
               Expanded(
                 child: _textField(
                   controller: _quantityController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: _dropdown<String>(
-                  value: _unit,
-                  items: ProductUnits.all,
-                  onChanged: (value) {
-                    if (value != null) setState(() => _unit = value);
+                child: BlocBuilder<NewListBloc, NewListState>(
+                  builder: (context, state) {
+                    return _dropdown<String>(
+                      key: ValueKey('unit-${state.selectedUnit}'),
+                      value: state.selectedUnit,
+                      items: ProductUnits.all,
+                      onChanged: (value) {
+                        if (value != null) {
+                          context.read<NewListBloc>().add(
+                                NewListEvent.updateFormUnit(unit: value),
+                              );
+                        }
+                      },
+                    );
                   },
                 ),
               ),
             ],
           ),
+
           SizedBox(height: 10.h),
 
           Row(
             children: [
               Expanded(
-                child: _fieldLabel('Unit price (${widget.currencyCode})'),
+                child: _fieldLabel(
+                  'Unit price (${widget.currencyCode})',
+                ),
               ),
               SizedBox(width: 10.w),
-              Expanded(
-                child: _fieldLabel('Category'),
-              ),
+              Expanded(child: _fieldLabel('Category')),
             ],
           ),
           SizedBox(height: 5.h),
@@ -182,39 +204,55 @@ class _ProductFormCardState extends State<ProductFormCard> {
                 child: _textField(
                   controller: _priceController,
                   hint: '0.00',
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: _dropdown<String>(
-                  value: _category,
-                  items: ProductCategories.names,
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _category = value);
-                    }
-                  },
-                  itemBuilder: (value) {
-                    final category =
-                        ProductCategories.getByName(value);
-                    return Row(
-                      children: [
-                        Icon(
-                          category.icon,
-                          size: 17.sp,
-                          color: colors.onSurface,
-                        ),
-                        SizedBox(width: 7.w),
-                        Flexible(child: Text(value)),
-                      ],
+                child: BlocBuilder<NewListBloc, NewListState>(
+                  builder: (context, state) {
+                    return _dropdown<String>(
+                      key: ValueKey(
+                        'category-${state.selectedCategory}',
+                      ),
+                      value: state.selectedCategory,
+                      items: ProductCategories.names,
+                      itemBuilder: (value) {
+                        final category =
+                            ProductCategories.getByName(value);
+
+                        return Row(
+                          children: [
+                            Icon(
+                              category.icon,
+                              size: 17.sp,
+                              color: colors.onSurface,
+                            ),
+                            SizedBox(width: 7.w),
+                            Flexible(
+                              child: Text(value),
+                            ),
+                          ],
+                        );
+                      },
+                      onChanged: (value) {
+                        if (value != null) {
+                          context.read<NewListBloc>().add(
+                                NewListEvent.updateFormCategory(
+                                  category: value,
+                                ),
+                              );
+                        }
+                      },
                     );
                   },
                 ),
               ),
             ],
           ),
+
           SizedBox(height: 11.h),
 
           SizedBox(
@@ -222,7 +260,10 @@ class _ProductFormCardState extends State<ProductFormCard> {
             height: 39.h,
             child: ElevatedButton.icon(
               onPressed: _addProduct,
-              icon: Icon(Icons.add, size: 17.sp),
+              icon: Icon(
+                Icons.add,
+                size: 17.sp,
+              ),
               label: Text(
                 'Add product',
                 style: TextStyle(
@@ -249,10 +290,6 @@ class _ProductFormCardState extends State<ProductFormCard> {
     );
   }
 
-  // The list-name controller is kept separate from the product name.
-  final TextEditingController _listNameController =
-      TextEditingController(text: 'weekly');
-
   Widget _fieldLabel(String label) {
     return Text(
       label,
@@ -268,6 +305,7 @@ class _ProductFormCardState extends State<ProductFormCard> {
     required TextEditingController controller,
     String? hint,
     TextInputType? keyboardType,
+    ValueChanged<String>? onChanged,
   }) {
     final colors = Theme.of(context).colorScheme;
 
@@ -276,6 +314,7 @@ class _ProductFormCardState extends State<ProductFormCard> {
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
+        onChanged: onChanged,
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.w600,
@@ -294,7 +333,9 @@ class _ProductFormCardState extends State<ProductFormCard> {
           fillColor: colors.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11.r),
-            borderSide: BorderSide(color: colors.outline),
+            borderSide: BorderSide(
+              color: colors.outline,
+            ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11.r),
@@ -316,6 +357,7 @@ class _ProductFormCardState extends State<ProductFormCard> {
   }
 
   Widget _dropdown<T>({
+    required Key key,
     required T value,
     required List<T> items,
     required ValueChanged<T?> onChanged,
@@ -326,6 +368,7 @@ class _ProductFormCardState extends State<ProductFormCard> {
     return SizedBox(
       height: 36.h,
       child: DropdownButtonFormField<T>(
+        key: key,
         initialValue: value,
         isExpanded: true,
         icon: Icon(
@@ -346,11 +389,15 @@ class _ProductFormCardState extends State<ProductFormCard> {
           fillColor: colors.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11.r),
-            borderSide: BorderSide(color: colors.outline),
+            borderSide: BorderSide(
+              color: colors.outline,
+            ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11.r),
-            borderSide: BorderSide(color: colors.outline),
+            borderSide: BorderSide(
+              color: colors.outline,
+            ),
           ),
         ),
         items: items.map((item) {

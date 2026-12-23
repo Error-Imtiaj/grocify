@@ -1,15 +1,17 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import 'package:grocify/core/theme/app_colors.dart';
+import 'package:grocify/core/di/injection_container.dart';
+import 'package:grocify/core/settings/bloc/app_setting_bloc.dart';
+import 'package:grocify/core/settings/bloc/app_setting_state.dart';
 import 'package:grocify/core/widgets/grocify_app_bar.dart';
 
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_event.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_state.dart';
 import 'package:grocify/features/shopping_lists/presentation/widgets/product_form_card.dart';
 import 'package:grocify/features/shopping_lists/presentation/widgets/product_list_card.dart';
-import 'package:grocify/features/shopping_lists/presentation/widgets/list_name_field.dart';
 import 'package:grocify/features/shopping_lists/presentation/widgets/shopping_list_summary_card.dart';
-
 import 'package:grocify/features/shopping_lists/presentation/dialogs/edit_product_sheet.dart';
 import 'package:grocify/features/shopping_lists/presentation/dialogs/delete_product_dialog.dart';
 
@@ -20,56 +22,8 @@ class NewListScreen extends StatefulWidget {
   State<NewListScreen> createState() => _NewListScreenState();
 }
 
-class _DraftProduct {
-  const _DraftProduct({
-    required this.name,
-    required this.quantity,
-    required this.unit,
-    required this.category,
-    required this.unitPrice,
-  });
-
-  final String name;
-  final double quantity;
-  final String unit;
-  final String category;
-  final double unitPrice;
-
-  double get totalPrice => quantity * unitPrice;
-
-  _DraftProduct copyWith({
-    String? name,
-    double? quantity,
-    String? unit,
-    String? category,
-    double? unitPrice,
-  }) {
-    return _DraftProduct(
-      name: name ?? this.name,
-      quantity: quantity ?? this.quantity,
-      unit: unit ?? this.unit,
-      category: category ?? this.category,
-      unitPrice: unitPrice ?? this.unitPrice,
-    );
-  }
-}
-
 class _NewListScreenState extends State<NewListScreen> {
-  final TextEditingController _listNameController =
-      TextEditingController();
-
-  final List<_DraftProduct> _products = [];
-
-  // Temporary currency until connected to AppSettingsBloc.
-  static const String _currencyCode = 'USD';
-  static const String _currencySymbol = '\$';
-
-  double get _estimatedTotal {
-    return _products.fold(
-      0,
-      (total, product) => total + product.totalPrice,
-    );
-  }
+  final TextEditingController _listNameController = TextEditingController();
 
   @override
   void dispose() {
@@ -77,199 +31,200 @@ class _NewListScreenState extends State<NewListScreen> {
     super.dispose();
   }
 
-  void _addProduct({
-    required String name,
-    required double quantity,
-    required String unit,
-    required String category,
-    required double unitPrice,
-  }) {
-    setState(() {
-      _products.add(
-        _DraftProduct(
-          name: name,
-          quantity: quantity,
-          unit: unit,
-          category: category,
-          unitPrice: unitPrice,
-        ),
-      );
-    });
-  }
-
-  void _editProduct(int index) {
-    final product = _products[index];
-
+  void _editProduct(
+    BuildContext context,
+    int index,
+    DraftProduct product,
+    String currencyCode,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
+      barrierColor: Colors.black54,
+      builder: (_) {
         return EditProductSheet(
+          bloc: context.read<NewListBloc>(),
+          index: index,
           name: product.name,
           quantity: product.quantity,
           unit: product.unit,
           category: product.category,
           unitPrice: product.unitPrice,
-          currencyCode: _currencyCode,
-          onUpdate: ({
-            required name,
-            required quantity,
-            required unit,
-            required category,
-            required unitPrice,
-          }) {
-            setState(() {
-              _products[index] = product.copyWith(
-                name: name,
-                quantity: quantity,
-                unit: unit,
-                category: category,
-                unitPrice: unitPrice,
-              );
-            });
-          },
+          currencyCode: currencyCode,
         );
       },
     );
   }
 
-  void _deleteProduct(int index) {
-    final product = _products[index];
-
+  void _deleteProduct(BuildContext context, int index, String productName) {
     DeleteProductDialog.show(
       context,
-      productName: product.name,
+      productName: productName,
       onConfirm: () {
-        if (!mounted) return;
-
-        setState(() {
-          _products.removeAt(index);
-        });
+        context.read<NewListBloc>().add(
+          NewListEvent.deleteProduct(index: index),
+        );
       },
     );
   }
 
-  void _saveList() {
-    final listName = _listNameController.text.trim();
-
-    if (listName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a shopping list name.'),
-        ),
-      );
-      return;
-    }
-
-    if (_products.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please add at least one product.'),
-        ),
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'The database save action will be connected next.',
-        ),
-      ),
-    );
-  }
-
-  String _formatPrice(double amount) {
-    return '$_currencySymbol${amount.toStringAsFixed(2)}';
-  }
-
-  List<ProductListTileData> get _productTileData {
-    return _products.map((product) {
-      return ProductListTileData(
-        name: product.name,
-        quantity: product.quantity,
-        unit: product.unit,
-        category: product.category,
-        price: _formatPrice(product.totalPrice),
-        unitPrice: _formatPrice(product.unitPrice),
-      );
-    }).toList();
+  String _formatPrice(double amount, String symbol, int decimalDigits) {
+    return '$symbol${amount.toStringAsFixed(decimalDigits)}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    return BlocProvider<NewListBloc>(
+      create: (_) => getIt<NewListBloc>(),
+      child: BlocListener<NewListBloc, NewListState>(
+        listenWhen: (previous, current) =>
+            previous.saveStatus != current.saveStatus,
+        listener: (context, state) {
+          if (state.saveStatus == NewListSaveStatus.success) {
+            _listNameController.clear();
 
-    return Scaffold(
-      appBar: const GrocifyAppBar(),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            20.w,
-            14.h,
-            20.w,
-            28.h,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Create your shopping list',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontSize: 23.sp,
-                  fontWeight: FontWeight.w700,
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.successMessage ?? 'Shopping list saved.'),
+              ),
+            );
+
+            context.read<NewListBloc>().add(const NewListEvent.reset());
+          }
+
+          if (state.saveStatus == NewListSaveStatus.failure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  state.errorMessage ?? 'Could not save shopping list.',
                 ),
               ),
+            );
+          }
+        },
+        child: BlocBuilder<AppSettingsBloc, AppSettingsState>(
+          builder: (context, settingsState) {
+            final currency = settingsState.selectedCurrency;
 
-              SizedBox(height: 5.h),
+            return Scaffold(
+              appBar: const GrocifyAppBar(),
+              body: SafeArea(
+                top: false,
+                child: BlocBuilder<NewListBloc, NewListState>(
+                  builder: (context, state) {
+                    final productTileData = state.products.map((product) {
+                      return ProductListTileData(
+                        name: product.name,
+                        quantity: product.quantity,
+                        unit: product.unit,
+                        category: product.category,
+                        price: _formatPrice(
+                          product.totalPrice,
+                          currency.symbol,
+                          currency.decimalDigits,
+                        ),
+                        unitPrice: _formatPrice(
+                          product.unitPrice,
+                          currency.symbol,
+                          currency.decimalDigits,
+                        ),
+                      );
+                    }).toList();
 
-              Text(
-                'Give your trip a name, then add what you need.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: 12.sp,
-                  color: colors.onSurfaceVariant,
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Create your shopping list',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  fontSize: 23.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          SizedBox(height: 5.h),
+                          Text(
+                            'Give your trip a name, then add what you need.',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  fontSize: 12.sp,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                          SizedBox(height: 17.h),
+
+                          ProductFormCard(
+                            currencyCode: currency.code,
+                            listNameController: _listNameController,
+                          ),
+
+                          SizedBox(height: 16.h),
+
+                          ProductListCard(
+                            products: productTileData,
+                            estimatedTotal: _formatPrice(
+                              state.estimatedTotal,
+                              currency.symbol,
+                              currency.decimalDigits,
+                            ),
+                            onEditProduct: (index) {
+                              if (index < 0 || index >= state.products.length) {
+                                return;
+                              }
+
+                              _editProduct(
+                                context,
+                                index,
+                                state.products[index],
+                                currency.code,
+                              );
+                            },
+                            onDeleteProduct: (index) {
+                              if (index < 0 || index >= state.products.length) {
+                                return;
+                              }
+
+                              _deleteProduct(
+                                context,
+                                index,
+                                state.products[index].name,
+                              );
+                            },
+                            onSave: () {
+                              context.read<NewListBloc>().add(
+                                NewListEvent.saveList(
+                                  currencyCode: currency.code,
+                                  decimalDigits: currency.decimalDigits,
+                                ),
+                              );
+                            },
+                          ),
+
+                          SizedBox(height: 16.h),
+
+                          ShoppingListSummaryCard(
+                            productCount: state.productCount,
+                            estimatedTotal: _formatPrice(
+                              state.estimatedTotal,
+                              currency.symbol,
+                              currency.decimalDigits,
+                            ),
+                            currencyCode: currency.code,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
-
-              SizedBox(height: 17.h),
-
-              // // List name
-              // ListNameField(
-              //   controller: _listNameController,
-              // ),
-
-              SizedBox(height: 16.h),
-
-              // Product entry form
-              ProductFormCard(
-                currencyCode: _currencyCode,
-                onAddProduct: _addProduct,
-              ),
-
-              SizedBox(height: 16.h),
-
-              // Product list
-              ProductListCard(
-                products: _productTileData,
-                estimatedTotal: _formatPrice(_estimatedTotal),
-                onEditProduct: _editProduct,
-                onDeleteProduct: _deleteProduct,
-                onSave: _saveList,
-              ),
-
-              SizedBox(height: 16.h),
-
-              // Summary
-              ShoppingListSummaryCard(
-                productCount: _products.length,
-                estimatedTotal: _formatPrice(_estimatedTotal),
-                currencyCode: _currencyCode,
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

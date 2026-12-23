@@ -11,6 +11,7 @@ import 'package:grocify/core/theme/app_theme.dart';
 
 import 'package:grocify/features/shopping_lists/bloc/shopping_item/shopping_item_bloc.dart';
 import 'package:grocify/features/shopping_lists/bloc/shopping_list/shopping_list_bloc.dart';
+import 'package:grocify/features/shopping_lists/presentation/bloc/new_list_bloc.dart';
 
 class GrocifyApp extends StatelessWidget {
   const GrocifyApp({super.key});
@@ -34,6 +35,10 @@ class GrocifyApp extends StatelessWidget {
         // Shopping item BLoC.
         BlocProvider<ShoppingItemBloc>(
           create: (_) => getIt<ShoppingItemBloc>(),
+        ),
+
+        BlocProvider<NewListBloc>(
+          create: (_) => getIt<NewListBloc>(),
         ),
       ],
       child: ScreenUtilInit(

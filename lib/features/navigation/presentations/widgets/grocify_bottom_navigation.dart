@@ -49,31 +49,31 @@ class GrocifyBottomNavigation extends StatelessWidget {
         ? AppColors.darkInk
         : AppColors.ink;
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          border: Border(
-            top: BorderSide(
-              color: borderColor,
-              width: 1.5.w,
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(
+          top: BorderSide(
+            color: borderColor,
+            width: 1.5.w,
           ),
         ),
-        padding: EdgeInsets.only(
-          top: 7.h,
-          bottom: 5.h,
-          left: 12.w,
-          right: 12.w,
-        ),
+      ),
+      padding: EdgeInsets.only(
+        top: 7.h,
+        bottom: 5.h,
+        left: 12.w,
+        right: 12.w,
+      ),
+      child: SafeArea(
+        top: false,
         child: Row(
           children: List.generate(
             _destinations.length,
             (index) {
               final destination = _destinations[index];
               final isSelected = selectedIndex == index;
-
+            
               return Expanded(
                 child: InkWell(
                   onTap: () => _onDestinationSelected(index),
