@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:grocify/core/theme/app_colors.dart';
-import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_bloc.dart';
-import 'package:grocify/features/dashboard/presentation/bloc/dashboard_overview_event.dart';
 
 class GrocifyBottomNavigation extends StatelessWidget {
   const GrocifyBottomNavigation({required this.navigationShell, super.key});
@@ -18,13 +15,8 @@ class GrocifyBottomNavigation extends StatelessWidget {
     _NavigationDestinationData(label: 'History', icon: Icons.history_rounded),
   ];
 
-  void _onDestinationSelected(BuildContext context, int index) {
-    if (index == 0) {
-      context.read<DashboardOverviewBloc>().add(
-        const RefreshDashboardOverview(),
-      );
-    }
-
+  void _onDestinationSelected(int index) {
+    // Only navigate. Do not refresh dashboard data here.
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -58,7 +50,7 @@ class GrocifyBottomNavigation extends StatelessWidget {
 
             return Expanded(
               child: InkWell(
-                onTap: () => _onDestinationSelected(context, index),
+                onTap: () => _onDestinationSelected(index),
                 borderRadius: BorderRadius.circular(12.r),
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 1.h),

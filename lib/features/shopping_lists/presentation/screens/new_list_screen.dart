@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -30,8 +29,7 @@ class NewListScreen extends StatefulWidget {
 }
 
 class _NewListScreenState extends State<NewListScreen> {
-  final TextEditingController _listNameController =
-      TextEditingController();
+  final TextEditingController _listNameController = TextEditingController();
 
   @override
   void dispose() {
@@ -45,10 +43,8 @@ class _NewListScreenState extends State<NewListScreen> {
     DraftProduct product,
     String currencyCode,
   ) async {
-    // Capture the BLoC before opening the modal.
     final newListBloc = context.read<NewListBloc>();
 
-    // Remove focus from the previous text field.
     FocusManager.instance.primaryFocus?.unfocus();
 
     await showModalBottomSheet<void>(
@@ -74,17 +70,12 @@ class _NewListScreenState extends State<NewListScreen> {
       },
     );
 
-    // Keep the keyboard closed after the modal is dismissed.
     if (mounted) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
   }
 
-  void _deleteProduct(
-    BuildContext context,
-    int index,
-    String productName,
-  ) {
+  void _deleteProduct(BuildContext context, int index, String productName) {
     DeleteProductDialog.show(
       context,
       productName: productName,
@@ -96,11 +87,7 @@ class _NewListScreenState extends State<NewListScreen> {
     );
   }
 
-  String _formatPrice(
-    double amount,
-    String symbol,
-    int decimalDigits,
-  ) {
+  String _formatPrice(double amount, String symbol, int decimalDigits) {
     return '$symbol${amount.toStringAsFixed(decimalDigits)}';
   }
 
@@ -115,23 +102,19 @@ class _NewListScreenState extends State<NewListScreen> {
           if (state.saveStatus == NewListSaveStatus.success) {
             _listNameController.clear();
 
-            // Immediately refresh the dashboard after saving.
-            context
-                .read<DashboardOverviewBloc>()
-                .add(const RefreshDashboardOverview());
+            // Refresh the dashboard after the list is saved.
+            context.read<DashboardOverviewBloc>().add(
+              const RefreshDashboardOverview(),
+            );
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  state.successMessage ?? 'Shopping list saved.',
-                ),
+                content: Text(state.successMessage ?? 'Shopping list saved.'),
               ),
             );
 
             // Clear the New List draft after successful saving.
-            context.read<NewListBloc>().add(
-              const NewListEvent.reset(),
-            );
+            context.read<NewListBloc>().add(const NewListEvent.reset());
           }
 
           if (state.saveStatus == NewListSaveStatus.failure) {
@@ -154,42 +137,33 @@ class _NewListScreenState extends State<NewListScreen> {
                 top: false,
                 child: BlocBuilder<NewListBloc, NewListState>(
                   builder: (context, state) {
-                    final productTileData = state.products.map(
-                      (product) {
-                        return ProductListTileData(
-                          name: product.name,
-                          quantity: product.quantity,
-                          unit: product.unit,
-                          category: product.category,
-                          price: _formatPrice(
-                            product.totalPrice,
-                            currency.symbol,
-                            currency.decimalDigits,
-                          ),
-                          unitPrice: _formatPrice(
-                            product.unitPrice,
-                            currency.symbol,
-                            currency.decimalDigits,
-                          ),
-                        );
-                      },
-                    ).toList();
+                    final productTileData = state.products.map((product) {
+                      return ProductListTileData(
+                        name: product.name,
+                        quantity: product.quantity,
+                        unit: product.unit,
+                        category: product.category,
+                        price: _formatPrice(
+                          product.totalPrice,
+                          currency.symbol,
+                          currency.decimalDigits,
+                        ),
+                        unitPrice: _formatPrice(
+                          product.unitPrice,
+                          currency.symbol,
+                          currency.decimalDigits,
+                        ),
+                      );
+                    }).toList();
 
                     return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        20.w,
-                        14.h,
-                        20.w,
-                        28.h,
-                      ),
+                      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Create your shopping list',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
+                            style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(
                                   fontSize: 23.sp,
                                   fontWeight: FontWeight.w700,
@@ -200,14 +174,12 @@ class _NewListScreenState extends State<NewListScreen> {
 
                           Text(
                             'Give your trip a name, then add what you need.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontSize: 12.sp,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                           ),
 
@@ -228,8 +200,7 @@ class _NewListScreenState extends State<NewListScreen> {
                               currency.decimalDigits,
                             ),
                             onEditProduct: (index) {
-                              if (index < 0 ||
-                                  index >= state.products.length) {
+                              if (index < 0 || index >= state.products.length) {
                                 return;
                               }
 
@@ -241,8 +212,7 @@ class _NewListScreenState extends State<NewListScreen> {
                               );
                             },
                             onDeleteProduct: (index) {
-                              if (index < 0 ||
-                                  index >= state.products.length) {
+                              if (index < 0 || index >= state.products.length) {
                                 return;
                               }
 
